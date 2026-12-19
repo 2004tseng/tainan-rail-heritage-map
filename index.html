@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>下一站，府城：南鐵地下化歷史遺構互動時序地圖</title>
+  <meta name="description" content="臺南鐵路地下化工程發掘之 20 處考古遺址、歷史遺構與古物互動時序地圖，結合古今疊圖捲簾、地層文化層位、時空列車導覽與雙向連動資料表。" />
+
+  <!-- Google Fonts: Noto Serif TC & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 全版地圖容器 -->
+    <main id="map" class="map-canvas" aria-label="南鐵地下化歷史遺構互動地圖"></main>
+
+    <!-- 上方精簡策展工具列 -->
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M9 19V9.5C9 8.1 10.6 7 14 7s5 1.1 5 2.5V19" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="9" y1="14" x2="19" y2="14" stroke="currentColor" stroke-width="1.4"/>
+            <circle cx="11.5" cy="16.8" r="1" fill="currentColor"/>
+            <circle cx="16.5" cy="16.8" r="1" fill="currentColor"/>
+            <line x1="10" y1="21.5" x2="7.5" y2="24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="18" y1="21.5" x2="20.5" y2="24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">下一站，府城</h1>
+          <p class="brand-subtitle">南鐵地下化歷史遺構互動時序地圖・20 處實測遺構</p>
+        </div>
+      </div>
+
+      <!-- 時期膠囊按鈕 -->
+      <nav class="era-pills" aria-label="歷史時期快速篩選">
+        <button type="button" class="era-pill is-active" data-era="ALL">
+          <span class="dot dot-all"></span>全部顯示
+        </button>
+        <button type="button" class="era-pill" data-era="史前">
+          <span class="dot dot-prehistoric"></span>史前
+        </button>
+        <button type="button" class="era-pill" data-era="清代">
+          <span class="dot dot-qing"></span>清代
+        </button>
+        <button type="button" class="era-pill" data-era="日治">
+          <span class="dot dot-japanese"></span>日治
+        </button>
+        <button type="button" class="era-pill" data-era="戰後">
+          <span class="dot dot-postwar"></span>戰後
+        </button>
+        <button type="button" class="era-pill" data-era="跨時代">
+          <span class="dot dot-multiera"></span>跨時代
+        </button>
+        <button type="button" class="era-pill" data-era="待查證">
+          <span class="dot dot-pending"></span>待查證
+        </button>
+      </nav>
+
+      <!-- 右側功能開關 -->
+      <div class="topbar-actions">
+        <button type="button" id="btnStartStory" class="action-btn action-btn-primary" title="開啟時空列車 StoryMap 一鍵導覽">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+            <path d="M5 4.5l11 5.5-11 5.5V4.5z" fill="currentColor"/>
+          </svg>
+          <span>時空列車導覽</span>
+        </button>
+        <button type="button" id="btnToggleLayers" class="action-btn" aria-expanded="false" aria-controls="layersPanel">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+            <path d="M10 3L2.5 7 10 11l7.5-4L10 3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M2.5 10.5L10 14.5l7.5-4M2.5 14L10 18l7.5-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>古今地圖</span>
+        </button>
+        <button type="button" id="btnToggleLegend" class="action-btn" aria-expanded="false" aria-controls="legendPanel">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+            <circle cx="5" cy="5.5" r="2" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="9.5" y1="5.5" x2="17" y2="5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="5" cy="10.5" r="2" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="9.5" y1="10.5" x2="17" y2="10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="5" cy="15.5" r="2" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="9.5" y1="15.5" x2="17" y2="15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span>圖例篩選</span>
+        </button>
+        <button type="button" id="btnToggleTable" class="action-btn" aria-expanded="false" aria-controls="tableDrawer">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+            <rect x="2.5" y="3.5" width="15" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="2.5" y1="8" x2="17.5" y2="8" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="8" y1="8" x2="8" y2="16.5" stroke="currentColor" stroke-width="1.4"/>
+          </svg>
+          <span>遺構名錄</span>
+          <span id="siteCountBadge" class="count-badge">20/20</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 友善系統提示列（WMTS 錯誤或狀態通知） -->
+    <div id="mapToast" class="map-toast" role="status" aria-live="polite" hidden>
+      <span id="mapToastText"></span>
+      <button type="button" id="btnCloseToast" class="toast-close" aria-label="關閉提示">&times;</button>
+    </div>
+
+    <!-- 左側可收合：圖例與進階篩選面板 -->
+    <aside id="legendPanel" class="floating-panel panel-left" aria-label="圖例與篩選面板" hidden>
+      <div class="panel-header">
+        <h2>圖例與多維篩選</h2>
+        <button type="button" class="icon-close" data-close="legendPanel" aria-label="收合圖例面板">&times;</button>
+      </div>
+
+      <div class="panel-body">
+        <section class="panel-section">
+          <h3 class="section-label">填色編碼・歷史時期</h3>
+          <ul class="legend-grid">
+            <li><span class="swatch-dot" style="background: var(--era-prehistoric)"></span>史前（陶土橘）</li>
+            <li><span class="swatch-dot" style="background: var(--era-qing)"></span>清代（城磚紅）</li>
+            <li><span class="swatch-dot" style="background: var(--era-japanese)"></span>日治（鐵道青）</li>
+            <li><span class="swatch-dot" style="background: var(--era-postwar)"></span>戰後（石板灰）</li>
+            <li><span class="swatch-dot" style="background: var(--era-multiera)"></span>跨時代（層疊紫）</li>
+            <li><span class="swatch-dot" style="background: var(--era-pending)"></span>待查證（考古赭）</li>
+          </ul>
+          <p class="legend-footnote">註：樹林街墓葬現象（1904年前）歸入「清代」篩選並保留原標籤；鄰近／共點遺構以虛線導引連結原始座標，標記微量錯開以利點選。</p>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head-row">
+            <h3 class="section-label">篩選遺構類型（7 類）</h3>
+            <button type="button" id="btnResetFilters" class="link-btn">重設全部</button>
+          </div>
+          <div id="categoryFilters" class="check-chip-group"></div>
+        </section>
+
+        <section class="panel-section">
+          <h3 class="section-label">參考圖層・府城城垣與城門</h3>
+          <ul class="legend-grid">
+            <li><span class="swatch-line swatch-wall-main"></span>府城主城牆</li>
+            <li><span class="swatch-line swatch-wall-outer"></span>外城／東外城牆</li>
+            <li><span class="swatch-gate swatch-gate-main"></span>主城／外城門</li>
+            <li><span class="swatch-gate swatch-gate-fort"></span>外城砲臺</li>
+          </ul>
+          <p class="legend-footnote">可於上方「古今地圖」面板隨時開啟或關閉此獨立圖層。</p>
+        </section>
+      </div>
+    </aside>
+
+    <!-- 古今疊圖與廊道圖層控制面板 -->
+    <aside id="layersPanel" class="floating-panel panel-layers" aria-label="古今地圖與圖層設定" hidden>
+      <div class="panel-header">
+        <h2>古今疊圖與廊道圖層</h2>
+        <button type="button" class="icon-close" data-close="layersPanel" aria-label="收合圖層面板">&times;</button>
+      </div>
+
+      <div class="panel-body">
+        <section class="panel-section">
+          <label class="field-label" for="selBaseLayer">現代底圖樣式</label>
+          <select id="selBaseLayer" class="select-input">
+            <option value="NLSC_GRAY">臺灣通用電子地圖（灰階・國土測繪中心）</option>
+            <option value="NLSC_COLOR">臺灣通用電子地圖（標準・國土測繪中心）</option>
+            <option value="OSM">OpenStreetMap 標準底圖</option>
+            <option value="CARTO_LIGHT">CartoDB Positron（極簡淺灰）</option>
+          </select>
+        </section>
+
+        <section class="panel-section">
+          <label class="toggle-row">
+            <input type="checkbox" id="chkRailCorridor" checked />
+            <span class="toggle-label">
+              <strong>南鐵地下化廊道軸線</strong>
+              <small>串聯 20 處實測遺構之南北鐵道綠園道軸線</small>
+            </span>
+          </label>
+        </section>
+
+        <section class="panel-section">
+          <label class="toggle-row">
+            <input type="checkbox" id="chkCityWall" checked />
+            <span class="toggle-label">
+              <strong>清代府城城垣與城門</strong>
+              <small>數化獨立圖層（主城／外城垣、14 座城門、2 座砲臺）</small>
+            </span>
+          </label>
+        </section>
+
+        <section class="panel-section">
+          <label class="toggle-row">
+            <input type="checkbox" id="chkHistMap" />
+            <span class="toggle-label">
+              <strong>中研院臺灣百年歷史地圖</strong>
+              <small>串接中研院 WMTS 歷史圖磚服務</small>
+            </span>
+          </label>
+
+          <div id="histMapControls" class="hist-controls is-disabled">
+            <label class="field-label" for="selHistLayer">選擇歷史圖層</label>
+            <select id="selHistLayer" class="select-input">
+              <option value="JM20K_1904">1904 日治臺灣堡圖（明治版）</option>
+              <option value="Tainan_1935">1935 臺南市街圖（日治昭和版・高解析）</option>
+              <option value="JM25K_1921">1921 日治二萬五千分之一地形圖（大正版）</option>
+              <option value="Tainan_10K_1959">1959 臺南市街圖（戰後版）</option>
+            </select>
+
+            <div class="mode-switch-group" role="radiogroup" aria-label="歷史地圖對照模式">
+              <button type="button" id="btnModeOverlay" class="seg-btn is-active" data-hist-mode="overlay">透明度疊圖</button>
+              <button type="button" id="btnModeSwipe" class="seg-btn" data-hist-mode="swipe">左右捲簾對照</button>
+            </div>
+
+            <div id="opacityControlBox" class="slider-field">
+              <div class="slider-field-head">
+                <label for="rngHistOpacity">歷史地圖透明度</label>
+                <span id="lblHistOpacity">75%</span>
+              </div>
+              <input type="range" id="rngHistOpacity" min="0" max="100" value="75" />
+            </div>
+
+            <div id="swipeHintBox" class="info-note" hidden>
+              拖曳地圖中央的垂直捲簾拉桿，即可左右對照「歷史地圖（左）」與「現代底圖（右）」。
+            </div>
+
+            <div id="wmtsStatusBox" class="wmts-status" hidden></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- 時空列車 StoryMap 浮動導覽列 -->
+    <section id="storyBar" class="story-bar" aria-label="時空列車導覽控制列" hidden>
+      <div class="story-bar-meta">
+        <span class="story-tag">時空列車導覽</span>
+        <span id="storyProgress" class="story-progress">1 / 20</span>
+        <strong id="storyStationName" class="story-station-name">—</strong>
+      </div>
+      <div class="story-bar-controls">
+        <button type="button" id="btnStoryPrev" class="story-ctrl-btn">上一站</button>
+        <button type="button" id="btnStoryPlayPause" class="story-ctrl-btn story-ctrl-accent">自動巡覽</button>
+        <button type="button" id="btnStoryNext" class="story-ctrl-btn">下一站</button>
+        <button type="button" id="btnStoryExit" class="story-ctrl-btn story-ctrl-exit">結束導覽</button>
+      </div>
+      <div class="story-progress-track" aria-hidden="true">
+        <div id="storyProgressFill" class="story-progress-fill" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- 右側滑出遺構詳情卡片 -->
+    <aside id="detailDrawer" class="detail-drawer" aria-label="遺構詳細資訊" aria-hidden="true">
+      <div class="detail-scroll">
+        <div class="detail-top-bar">
+          <div class="detail-badges">
+            <span id="detailIdBadge" class="id-badge">TN01</span>
+            <span id="detailEraBadge" class="era-badge">史前</span>
+            <span id="detailCategoryBadge" class="status-badge">史前遺址</span>
+          </div>
+          <button type="button" id="btnCloseDetail" class="icon-close" aria-label="關閉詳情卡片">&times;</button>
+        </div>
+
+        <h2 id="detailTitle" class="detail-title">遺構名稱</h2>
+        <p id="detailSubtitle" class="detail-subtitle" hidden></p>
+        <p id="detailYearLabel" class="detail-year">年代標示</p>
+
+        <!-- 影像展示區（點擊開燈箱；多圖時顯示縮圖列） -->
+        <figure class="detail-photo-figure">
+          <button type="button" id="btnOpenLightbox" class="detail-photo-btn" aria-label="放大檢視遺構照片">
+            <img id="detailPhoto" src="" alt="" />
+            <span id="detailPhotoBadge" class="photo-zoom-badge">點擊放大檢視</span>
+          </button>
+          <div id="detailGallery" class="detail-gallery" role="list" aria-label="遺構多張影像縮圖" hidden></div>
+          <figcaption id="detailPhotoCaption" class="detail-photo-caption"></figcaption>
+        </figure>
+
+        <!-- 關鍵屬性資訊格 -->
+        <dl class="meta-grid">
+          <div class="meta-item">
+            <dt>遺構類型</dt>
+            <dd id="detailCategory">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>所屬時期</dt>
+            <dd id="detailEraText">—</dd>
+          </div>
+          <div class="meta-item meta-item-wide">
+            <dt>位置線索</dt>
+            <dd id="detailLocationHint">—</dd>
+          </div>
+        </dl>
+
+        <!-- 策展簡介 -->
+        <section class="detail-section">
+          <h3 class="detail-section-title">遺構簡介</h3>
+          <p id="detailDescription" class="detail-description"></p>
+        </section>
+
+        <!-- 特徵與出土文物 -->
+        <section id="detailFeaturesSection" class="detail-section">
+          <h3 class="detail-section-title">特徵與出土文物</h3>
+          <p id="detailFeatures" class="detail-description detail-callout"></p>
+        </section>
+
+        <!-- 歷史文獻與圖資對照 -->
+        <section id="detailRefsSection" class="detail-section" hidden>
+          <h3 class="detail-section-title">歷史文獻與圖資對照</h3>
+          <p id="detailRefs" class="detail-description detail-refs-box"></p>
+        </section>
+
+        <!-- 研究與定位備註 -->
+        <section id="detailNoteSection" class="detail-section" hidden>
+          <p id="detailNote" class="detail-note-box"></p>
+        </section>
+
+        <!-- 埋藏深度／地層剖面垂直示意圖 SVG -->
+        <section class="detail-section">
+          <div class="section-head-row">
+            <h3 class="detail-section-title">地層文化層位示意</h3>
+            <span id="detailDepthTag" class="depth-tag">深度待補充</span>
+          </div>
+          <div id="stratigraphyContainer" class="stratigraphy-box" aria-label="地層剖面垂直示意圖"></div>
+        </section>
+
+        <!-- 座標與來源 -->
+        <footer class="detail-footer">
+          <p class="detail-coords">參考座標（WGS84）：<code id="detailCoords">—</code></p>
+          <p id="detailCredit" class="detail-credit"></p>
+        </footer>
+      </div>
+    </aside>
+
+    <!-- 底部非線性雙重時序時間軸 -->
+    <section id="timelineDock" class="timeline-dock" aria-label="非線性歷史時間軸控制">
+      <div class="timeline-top">
+        <div class="timeline-left-controls">
+          <button type="button" id="btnTimelinePlay" class="play-btn" aria-label="自動播放時間軸">
+            <svg id="iconPlay" viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path d="M4.5 3.5l10 5.5-10 5.5V3.5z"/>
+            </svg>
+            <svg id="iconPause" viewBox="0 0 18 18" width="14" height="14" fill="currentColor" aria-hidden="true" hidden>
+              <rect x="4" y="3.5" width="3.5" height="11" rx="0.8"/>
+              <rect x="10.5" y="3.5" width="3.5" height="11" rx="0.8"/>
+            </svg>
+            <span id="lblTimelinePlay">自動播放</span>
+          </button>
+
+          <div class="segmented-mini" role="group" aria-label="顯示模式切換">
+            <button type="button" id="btnModeCumulative" class="seg-mini-btn is-active" data-time-mode="cumulative">累積顯示</button>
+            <button type="button" id="btnModeSingle" class="seg-mini-btn" data-time-mode="single">僅該刻度</button>
+          </div>
+
+          <div class="segmented-mini" role="group" aria-label="排序視角切換">
+            <button type="button" id="btnOrderEra" class="seg-mini-btn is-active" data-order-mode="era">歷史時代順序</button>
+            <button type="button" id="btnOrderZone" class="seg-mini-btn" data-order-mode="zone">鐵道由北向南</button>
+          </div>
+        </div>
+
+        <div class="timeline-status">
+          <span id="timelineStatusText">全部時期顯示（共 20 處遺構）</span>
+        </div>
+      </div>
+
+      <div class="timeline-slider-wrap">
+        <input
+          type="range"
+          id="timelineSlider"
+          class="timeline-slider"
+          min="0"
+          max="5"
+          step="1"
+          value="5"
+          aria-label="非線性時代時間軸滑桿"
+        />
+        <div id="timelineTicks" class="timeline-ticks" aria-hidden="false"></div>
+      </div>
+    </section>
+
+    <!-- 可收合底部連動屬性資料表抽屜 -->
+    <section id="tableDrawer" class="table-drawer" aria-label="遺構連動屬性資料表" aria-hidden="true">
+      <div class="table-drawer-header">
+        <div class="table-title-group">
+          <h2>遺構屬性名錄</h2>
+          <span id="tableResultCount" class="table-count">顯示 20 / 20 筆</span>
+        </div>
+
+        <div class="table-toolbar">
+          <label class="search-box">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/>
+              <line x1="13.2" y1="13.2" x2="17" y2="17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <input type="search" id="tableSearchInput" placeholder="搜尋編號、名稱、副標題、文物、位置…" autocomplete="off" />
+          </label>
+          <button type="button" id="btnExportCsv" class="action-btn action-btn-subtle">
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M10 3v9.5m0 0l-3.5-3.5M10 12.5l3.5-3.5M3.5 14.5v1.8A1.2 1.2 0 004.7 17.5h10.6a1.2 1.2 0 001.2-1.2v-1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>匯出 CSV</span>
+          </button>
+          <button type="button" id="btnCloseTable" class="icon-close" aria-label="收合資料表">&times;</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="sites-table">
+          <thead>
+            <tr>
+              <th data-sort="id"><button type="button" class="sort-btn">編號 <span class="sort-arrow"></span></button></th>
+              <th data-sort="name"><button type="button" class="sort-btn">遺構名稱 <span class="sort-arrow"></span></button></th>
+              <th data-sort="subtitle"><button type="button" class="sort-btn">副標題 <span class="sort-arrow"></span></button></th>
+              <th data-sort="era_order"><button type="button" class="sort-btn">時期 <span class="sort-arrow"></span></button></th>
+              <th data-sort="category"><button type="button" class="sort-btn">類型 <span class="sort-arrow"></span></button></th>
+              <th data-sort="location_hint"><button type="button" class="sort-btn">位置線索 <span class="sort-arrow"></span></button></th>
+            </tr>
+          </thead>
+          <tbody id="sitesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 全螢幕照片燈箱（支援單圖放大 & 前後對照拉桿） -->
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
+      <div class="lightbox-backdrop" data-lightbox-close></div>
+      <div class="lightbox-dialog">
+        <div class="lightbox-header">
+          <div>
+            <h2 id="lightboxTitle" class="lightbox-title">照片檢視</h2>
+            <p id="lightboxSubtitle" class="lightbox-subtitle"></p>
+          </div>
+          <div class="lightbox-header-actions">
+            <div id="lightboxModeSwitch" class="lightbox-mode-switch" role="group" aria-label="燈箱檢視模式" hidden>
+              <button type="button" id="btnLbGalleryMode" class="lb-mode-btn is-active">多圖瀏覽</button>
+              <button type="button" id="btnLbCompareMode" class="lb-mode-btn">左右對照</button>
+            </div>
+            <button type="button" id="btnCloseLightbox" class="lightbox-close" aria-label="關閉燈箱">&times;</button>
+          </div>
+        </div>
+
+        <!-- 單圖／多圖瀏覽模式 -->
+        <div id="lightboxSingle" class="lightbox-single" hidden>
+          <button type="button" id="btnLbPrev" class="lightbox-nav-btn lightbox-nav-prev" aria-label="上一張照片" hidden>&#8249;</button>
+          <img id="lightboxSingleImg" src="" alt="" />
+          <button type="button" id="btnLbNext" class="lightbox-nav-btn lightbox-nav-next" aria-label="下一張照片" hidden>&#8250;</button>
+        </div>
+
+        <!-- 多圖底部縮圖列 -->
+        <div id="lightboxThumbs" class="lightbox-thumbs" hidden></div>
+
+        <!-- 前後對照拉桿模式 -->
+        <div id="lightboxCompare" class="lightbox-compare" style="--compare-pos: 50%;" hidden>
+          <div class="compare-stage">
+            <img id="lightboxAfterImg" class="compare-img compare-img-after" src="" alt="對照圖（右）" />
+            <img id="lightboxBeforeImg" class="compare-img compare-img-before" src="" alt="對照圖（左）" />
+            <span id="compareLabelLeft" class="compare-label compare-label-left">出土現場</span>
+            <span id="compareLabelRight" class="compare-label compare-label-right">現況／復原</span>
+            <div class="compare-divider" aria-hidden="true">
+              <div class="compare-handle">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+                  <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="compareRange"
+              class="compare-range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="拖曳比較左右對照影像"
+            />
+          </div>
+        </div>
+
+        <div class="lightbox-footer">
+          <p id="lightboxCredit" class="lightbox-credit"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet & Side-by-Side CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/digidem/leaflet-side-by-side@gh-pages/leaflet-side-by-side.min.js"></script>
+
+  <!-- 20 處實測遺構資料與數化府城城垣圖層（不使用 fetch，支援 file:// 直接開啟） -->
+  <script src="data/sites.js"></script>
+  <script src="data/city_wall.js"></script>
+
+  <!-- 主應用程式邏輯 -->
+  <script src="app.js"></script>
+</body>
+</html>
